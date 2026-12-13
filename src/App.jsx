@@ -1,12 +1,12 @@
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { Suspense, lazy, useState, useCallback, useEffect } from 'react'
 import LandingPage from './pages/LandingPage.jsx'
 import Portal from './pages/Portal.jsx'
 import TeamPage from './pages/TeamPage.jsx'
-import AdminTeam from './pages/AdminTeam.jsx'
 import OurStory from './pages/OurStory.jsx'
 import Navbar from './components/Navbar.jsx'
 import LoginModal from './components/LoginModal.jsx'
-import BackgroundScene from './components/BackgroundScene.jsx'
+import { Etoile } from './components/Commun.jsx'
+import { changerDePage } from './lib/transition.js'
 import useAudioPlayer from './components/AudioPlayer.jsx'
 import {
   parseOAuthCallback,
@@ -20,6 +20,9 @@ import {
   ROLE_MEMBER_ID,
   ADMIN_USER_IDS,
 } from './lib/discord.js'
+
+// Firebase ne se charge que pour l'administration
+const AdminTeam = lazy(() => import('./pages/AdminTeam.jsx'))
 
 /* ============================================================
    App — Root component
@@ -58,8 +61,12 @@ export default function App() {
     if (window.location.pathname !== path) {
       window.history[replace ? 'replaceState' : 'pushState'](null, '', path)
     }
-    setCurrentPage(page)
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    const afficher = () => {
+      setCurrentPage(page)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+    if (replace) afficher() // redirection automatique : pas d'animation
+    else changerDePage(afficher)
   }, [])
 
   useEffect(() => {
@@ -147,107 +154,35 @@ export default function App() {
     navigate('landing')
   }, [])
 
-  const handleNavigateHome = useCallback(() => {
-    navigate('landing')
-  }, [])
-
-  const handleNavigateTeam = useCallback(() => {
-    navigate('team')
-  }, [])
-
-  const handleNavigateStory = useCallback(() => {
-    navigate('our-story')
-  }, [])
-
-  const handlePortalNavigate = useCallback((action) => {
-    if (action === 'admin-team') {
-      navigate('admin-team')
-    }
-  }, [])
-
   // Show loading while checking auth
   if (authLoading) {
-    return (
-      <div style={{
-        position: 'fixed',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--color-void)',
-      }}>
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '1.5rem',
-          animation: 'fade-in 500ms ease both',
-        }}>
-          <img
-            src="/assets/lunaverse_blanc.png"
-            alt="LunaVerse"
-            style={{
-              height: '40px',
-              width: 'auto',
-              opacity: 0.7,
-              filter: 'drop-shadow(0 0 20px rgba(79,122,255,0.3))',
-            }}
-          />
-          <div style={{
-            width: '32px',
-            height: '32px',
-            border: '2px solid rgba(120,140,255,0.15)',
-            borderTop: '2px solid var(--color-accent-blue)',
-            borderRadius: '50%',
-            animation: 'spin 800ms linear infinite',
-          }} />
-        </div>
-        <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      </div>
-    )
+    return <div className="chargement" role="status" aria-label="Chargement"><Etoile /></div>
   }
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh' }}>
-      <BackgroundScene />
-      
       <Navbar
         user={user}
-        onLoginClick={() => setShowLogin(true)}
-        onLogout={handleLogout}
-        onNavigateHome={handleNavigateHome}
-        onNavigatePortal={() => navigate('portal')}
-        onNavigateTeam={handleNavigateTeam}
-        onNavigateStory={handleNavigateStory}
         currentPage={currentPage}
         audio={audio}
+        onNavigate={navigate}
+        onLoginClick={() => setShowLogin(true)}
+        onLogout={handleLogout}
       />
 
       {currentPage === 'landing' && (
-        <LandingPage onJoinClick={() => setShowLogin(true)} />
+        <LandingPage user={user} onNavigate={navigate} onJoinClick={() => setShowLogin(true)} />
       )}
-
-      {currentPage === 'portal' && user && (
-        <Portal user={user} onNavigate={handlePortalNavigate} />
-      )}
-
-      {currentPage === 'team' && (
-        <TeamPage />
-      )}
-
-      {currentPage === 'our-story' && (
-        <OurStory />
-      )}
-
+      {currentPage === 'portal' && user && <Portal user={user} onNavigate={navigate} />}
+      {currentPage === 'team' && <TeamPage onNavigate={navigate} />}
+      {currentPage === 'our-story' && <OurStory onNavigate={navigate} />}
       {currentPage === 'admin-team' && user?.role === 'admin' && (
-        <AdminTeam onBack={() => navigate('portal')} />
+        <Suspense fallback={<div className="chargement" role="status" aria-label="Chargement"><Etoile /></div>}>
+          <AdminTeam onBack={() => navigate('portal')} />
+        </Suspense>
       )}
 
-      {showLogin && (
-        <LoginModal
-          onClose={() => setShowLogin(false)}
-        />
-      )}
+      {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
     </div>
   )
 }
