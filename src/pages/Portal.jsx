@@ -118,7 +118,7 @@ const TILES = [
     roles: ['member', 'admin'],
     category: 'media',
     disabled: true,
-    badge: 'Fermé',
+    badge: 'Bientôt',
   },
   {
     id: 'hymne',

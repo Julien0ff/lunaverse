@@ -26,11 +26,47 @@ import {
    Manages Discord OAuth2 auth, routing, and global audio
    ============================================================ */
 
+const PAGE_PATHS = {
+  landing: '/',
+  portal: '/portail',
+  team: '/equipe',
+  'our-story': '/histoire',
+  'admin-team': '/admin',
+}
+
+const pageFromPath = () => {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  return Object.keys(PAGE_PATHS).find(page => PAGE_PATHS[page] === path) || 'landing'
+}
+
+// Pages réservées : on redirige si l'utilisateur n'y a pas accès
+const allowedPage = (page, user) => {
+  if (page === 'portal' && !user) return 'landing'
+  if (page === 'admin-team' && user?.role !== 'admin') return user ? 'portal' : 'landing'
+  return page
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('landing') // 'landing' | 'portal' | 'team' | 'admin-team'
+  const [currentPage, setCurrentPage] = useState(pageFromPath) // clé de PAGE_PATHS
   const [user, setUser] = useState(null) // null | { name, role, avatar, avatarUrl, id }
   const [showLogin, setShowLogin] = useState(false)
   const [authLoading, setAuthLoading] = useState(true)
+
+  // Change de page et met l'URL à jour (lien partageable + bouton retour)
+  const navigate = useCallback((page, { replace = false } = {}) => {
+    const path = PAGE_PATHS[page]
+    if (window.location.pathname !== path) {
+      window.history[replace ? 'replaceState' : 'pushState'](null, '', path)
+    }
+    setCurrentPage(page)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [])
+
+  useEffect(() => {
+    const onPopState = () => setCurrentPage(allowedPage(pageFromPath(), user))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [user])
 
   // Audio player — active on landing + team pages
   const audio = useAudioPlayer(currentPage)
@@ -74,7 +110,7 @@ export default function App() {
             avatar: session.avatar,
             avatarUrl: session.avatarUrl,
           })
-          setCurrentPage('portal')
+          navigate('portal', { replace: true })
         } catch (err) {
           console.error('[Discord OAuth] Error fetching user:', err)
         }
@@ -85,14 +121,19 @@ export default function App() {
       // 2. Check for saved session in localStorage
       const session = loadSession()
       if (session) {
-        setUser({
+        const sessionUser = {
           id: session.id,
           name: session.global_name || session.username,
           role: session.lunaRole || 'member',
           avatar: session.avatar,
           avatarUrl: session.avatarUrl,
-        })
-        setCurrentPage('portal')
+        }
+        setUser(sessionUser)
+        // L'accueil renvoie au portail ; un lien direct garde sa page
+        const requested = pageFromPath()
+        navigate(allowedPage(requested === 'landing' ? 'portal' : requested, sessionUser), { replace: true })
+      } else {
+        navigate(allowedPage(pageFromPath(), null), { replace: true })
       }
       setAuthLoading(false)
     }
@@ -103,24 +144,24 @@ export default function App() {
   const handleLogout = useCallback(() => {
     clearSession()
     setUser(null)
-    setCurrentPage('landing')
+    navigate('landing')
   }, [])
 
   const handleNavigateHome = useCallback(() => {
-    setCurrentPage('landing')
+    navigate('landing')
   }, [])
 
   const handleNavigateTeam = useCallback(() => {
-    setCurrentPage('team')
+    navigate('team')
   }, [])
 
   const handleNavigateStory = useCallback(() => {
-    setCurrentPage('our-story')
+    navigate('our-story')
   }, [])
 
   const handlePortalNavigate = useCallback((action) => {
     if (action === 'admin-team') {
-      setCurrentPage('admin-team')
+      navigate('admin-team')
     }
   }, [])
 
@@ -175,7 +216,7 @@ export default function App() {
         onLoginClick={() => setShowLogin(true)}
         onLogout={handleLogout}
         onNavigateHome={handleNavigateHome}
-        onNavigatePortal={() => setCurrentPage('portal')}
+        onNavigatePortal={() => navigate('portal')}
         onNavigateTeam={handleNavigateTeam}
         onNavigateStory={handleNavigateStory}
         currentPage={currentPage}
@@ -199,7 +240,7 @@ export default function App() {
       )}
 
       {currentPage === 'admin-team' && user?.role === 'admin' && (
-        <AdminTeam onBack={() => setCurrentPage('portal')} />
+        <AdminTeam onBack={() => navigate('portal')} />
       )}
 
       {showLogin && (

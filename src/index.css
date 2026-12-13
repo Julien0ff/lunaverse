@@ -53,6 +53,7 @@
   --color-accent-indigo: #6C5CE7;
   --color-accent-cyan: #00D2FF;
   --color-accent-violet: #A855F7;
+  --color-accent-purple: var(--color-accent-violet);
   --color-accent-emerald: #10B981;
   --color-accent-amber: #F59E0B;
   --color-accent-rose: #F43F5E;

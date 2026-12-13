@@ -70,7 +70,8 @@ export default async function handler(req, res) {
       const primaryRoleId = STAFF_ROLES.find(id => userStaffRoles.includes(id) || id === userId)
       const primaryRole = roleMap[primaryRoleId]
 
-      const roleName = manualData?.role || primaryRole?.name || 'Staff'
+      // Certains rôles Discord sont préfixés ("・Modérateurs") : on retire le préfixe pour les regrouper
+      const roleName = (manualData?.role || primaryRole?.name || 'Staff').replace(/^[\s・•·]+/, '').trim() || 'Staff'
       let roleColor = manualData?.roleColor || '#ffffff'
       if (!manualData?.roleColor && primaryRole?.color) {
         roleColor = `#${primaryRole.color.toString(16).padStart(6, '0')}`

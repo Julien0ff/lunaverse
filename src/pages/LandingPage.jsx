@@ -53,7 +53,7 @@ const PROJECTS = [
     gradient: 'linear-gradient(135deg, #065f46, #10b981)',
     icon: <MinecraftLogo size={38} />,
     links: [],
-    badge: 'Octobre - Novembre',
+    badge: 'Début 2027',
   },
   {
     id: 'radio',
@@ -63,7 +63,7 @@ const PROJECTS = [
     gradient: 'linear-gradient(135deg, #92400e, #f59e0b)',
     logo: '/assets/lunafm.png',
     isRectangular: true,
-    badge: 'Fermé',
+    badge: 'Bientôt de retour',
     links: [
       { label: 'Écouter', url: '#', disabled: true },
     ],
@@ -77,7 +77,7 @@ const PROJECTS = [
     logo: '/assets/lemedia.png',
     isRectangular: true,
     links: [],
-    badge: 'Arrive bientôt',
+    badge: 'Bientôt de retour',
   },
   {
     id: 'roblox',
