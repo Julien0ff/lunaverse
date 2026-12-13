@@ -2,14 +2,12 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 
 /* ============================================================
    AudioPlayer — Global background music controller
-   Plays upbeat CC0 tracks from /public/music/
+   Plays every track found in /public/music/
    Only active on landing + team pages
    ============================================================ */
 
-// Morceaux du domaine public (CC0), pris sur opengameart.org :
-// « Funky House » d'Of Far Different Nature, « Funky Disco Beats to Boogie/Woogie to » de Fupi,
-// « Rhythm Garden » de congusbongus
-const TRACKS = ['/music/funky-house.mp3', '/music/funky-disco.mp3', '/music/rhythm-garden.mp3']
+// Tous les morceaux du dossier public/music, listés par vite.config.js à chaque mise en ligne
+const TRACKS = __MUSIQUES__.map(nom => `/music/${encodeURIComponent(nom)}`)
 
 export default function useAudioPlayer(activePage) {
   const audioRef = useRef(null)
@@ -24,7 +22,7 @@ export default function useAudioPlayer(activePage) {
   const [hasInteracted, setHasInteracted] = useState(false)
 
   // Pages where music should play
-  const shouldPlay = activePage === 'landing' || activePage === 'team' || activePage === 'our-story'
+  const shouldPlay = TRACKS.length > 0 && (activePage === 'landing' || activePage === 'team' || activePage === 'our-story')
 
   // Create audio element once
   useEffect(() => {

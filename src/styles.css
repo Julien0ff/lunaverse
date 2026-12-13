@@ -79,10 +79,11 @@
 .suit { translate: calc(var(--mx) * var(--prof) * 1px) calc(var(--my) * var(--prof) * 1px); transition: translate .9s var(--sortie); animation: eclat 1.1s calc(1.2s + var(--i, 0) * .14s) var(--sortie) both; }
 @keyframes eclat { from { transform: scale(0) rotate(-200deg); } }
 .vague { position: absolute; left: 0; bottom: 0; width: 100%; height: 56%; overflow: hidden; }
-.vague path { animation: houle 11s ease-in-out infinite alternate; }
+/* chaque vague est un calque entier : la carte graphique la déplace sans la redessiner */
+.vague svg { position: absolute; top: 0; left: -100px; width: calc(100% + 200px); height: 100%; will-change: transform; animation: houle 11s ease-in-out infinite alternate; }
 .vague .v2 { animation-duration: 8s; animation-direction: alternate-reverse; }
 @keyframes houle { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
-.tourne { rotate: calc(var(--e, 1) * 180deg); }
+.tourne { rotate: 180deg; will-change: rotate; }
 .scintille { animation: scintille 2.6s ease-in-out infinite; }
 @keyframes scintille { 50% { transform: scale(.45) rotate(45deg); } }
 
@@ -99,14 +100,14 @@
 #roblox { justify-content: flex-end; background: #1d2b52; }
 .photos { position: absolute; inset: 0; }
 .photos::after { content: ''; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, #000038e0); }
-.photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.14); transition: opacity 1s, transform 6.5s linear; }
+.photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.14); transition: opacity 1s, transform 6.5s linear; will-change: opacity, transform; }
 .photos .on { opacity: 1; transform: scale(1); }
 #roblox .dedans { position: relative; }
 #roblox .txt { margin-bottom: 1.5em; }
 
-#minecraft { background: #15864B; overflow: visible; padding-bottom: 0; }
+#minecraft { isolation: isolate; background: #15864B; overflow: visible; padding-bottom: 0; }
 #minecraft .btn { --c-btn: #0B4A29; }
-.blocs { position: absolute; left: 0; bottom: 100%; width: 100%; height: min(26vh, 220px); margin-bottom: -1px; pointer-events: none; }
+.blocs { position: absolute; left: 0; bottom: 100%; width: 100%; height: min(26vh, 220px); margin-bottom: -1px; pointer-events: none; z-index: -1; will-change: transform; }
 #minecraft .dedans { justify-content: flex-start; }
 #minecraft .titre { font-size: clamp(48px, 12.4vw, 220px); margin-top: 5vh; }
 .themes { display: flex; flex-wrap: wrap; margin: 40px calc(var(--pad) * -1) 0; font: 700 clamp(24px, 4.3vw, 70px)/1 var(--font-display); letter-spacing: -.02em; }
@@ -116,7 +117,7 @@
 .fantasy { background: #F2CC45; color: #3D2A00; } .magie { background: #6A3DF0; } .tech { background: #2BE893; color: #053B22; }
 
 #medias { padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
-#medias > div { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: 120px var(--pad) 72px; }
+#medias > div:not(.ombre) { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: 120px var(--pad) 72px; }
 #medias canvas, #hymne canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #medias img { position: relative; width: min(100%, 560px); height: auto; margin: auto 0; }
 #medias p { position: relative; max-width: 26em; font-size: 1.15em; margin-top: .5em; }
@@ -149,12 +150,13 @@
 .pied a:hover { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; }
 .pied span { margin-right: auto; color: var(--clair); }
 
+.ombre { position: absolute; z-index: 5; inset: 0; background: var(--fond); opacity: 0; pointer-events: none; will-change: opacity; }
+
 /* Les écrans s'empilent ; celui qui est recouvert recule */
 @media (min-width: 900px) and (min-height: 680px) {
   .colle { position: sticky; top: 0; }
-  .colle > .dedans, #medias > div > * { scale: calc(1 - var(--c, 0) * .12); translate: 0 calc(var(--c, 0) * -9vh); }
-  .colle::after { content: ''; position: absolute; z-index: 5; inset: 0; background: var(--fond); opacity: calc(var(--c, 0) * .55); pointer-events: none; }
-  .photos { scale: calc(1 + var(--c, 0) * .12); }
+  .colle > .dedans { will-change: scale, translate; }
+  .cache, .cache * { visibility: hidden; animation-play-state: paused !important; }
 }
 @media (max-width: 899px), (max-height: 679px) { #roblox { padding-bottom: calc(min(26vh, 220px) + 30px); } }
 
@@ -177,8 +179,8 @@
   /* LEmedia pousse depuis le bas, Luna'FM s'ouvre depuis son logo */
   #medias .le > *, #medias .fm > :not(canvas) { transition: transform .9s .1s var(--sortie), opacity .5s .1s; }
   .anime .monde:not(.vu) .le > * { transform: translateY(45vh); opacity: 0; }
-  .fm canvas { transition: clip-path 1.2s var(--pousse); clip-path: circle(150% at 72% 48%); }
-  .anime .monde:not(.vu) .fm canvas { clip-path: circle(0 at 72% 48%); }
+  .fm canvas { transition: opacity .9s, transform 1.2s var(--sortie); transform-origin: 72% 48%; }
+  .anime .monde:not(.vu) .fm canvas { opacity: 0; transform: scale(.6); }
   .anime .monde:not(.vu) .fm > :not(canvas) { transform: scale(.8); opacity: 0; }
   /* avis : « en train d'écrire », puis le message */
   .fil li { transition: transform .6s var(--sortie), opacity .4s; transform-origin: 0 50%; }
@@ -189,11 +191,13 @@
   .ecrit .points i { animation: point .5s ease-in-out infinite alternate; }
   .ecrit .points i:nth-child(2) { animation-delay: .15s; } .ecrit .points i:nth-child(3) { animation-delay: .3s; }
   .ecrit .message p { animation: message .55s .95s var(--sortie) both; }
+  .fil .deja { transition: none; }
+  .deja .points, .deja .message p { animation: none; }
   @keyframes bulle { 0%, 100% { opacity: 0; transform: scale(.6); } 18%, 85% { opacity: 1; transform: none; } }
   @keyframes point { to { transform: translateY(-5px); opacity: .4; } }
   @keyframes message { from { opacity: 0; transform: translateY(14px); } }
 }
-@media (prefers-reduced-motion: reduce) { .tourne { rotate: none; } .suit { translate: none; } .colle > .dedans { scale: none !important; translate: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tourne { rotate: none; } .suit { translate: none; } }
 
 /* ---------- Équipe, histoire, portail ---------- */
 .page-pleine { position: relative; min-height: 100svh; display: flex; flex-direction: column; background: var(--nuit); overflow: clip; }
@@ -266,7 +270,7 @@
   .petite { display: none; }
   #fin > .etoile { bottom: 36vh !important; }
   #medias { grid-template-columns: 1fr; }
-  #medias > div { min-height: 64svh; padding-top: 72px; padding-bottom: 44px; }
+  #medias > div:not(.ombre) { min-height: 64svh; padding-top: 72px; padding-bottom: 44px; }
   .titre { font-size: 19vw; }
   #minecraft .titre { font-size: 15.6vw; }
   #avis { grid-template-columns: 1fr; }

@@ -8,42 +8,70 @@ import { calme } from '../lib/transition.js'
    Accueil : un écran par projet, chacun dans son propre style.
    Sur ordinateur, chaque écran glisse par-dessus le précédent.
 
-   Le défilement alimente deux variables CSS par section :
-   --e : arrivée (0 = en bas de l'écran, 1 = en place)
-   --c : recouvrement par la section suivante (0 → 1)
+   Pour chaque section, le défilement donne :
+   e : arrivée (0 = en bas de l'écran, 1 = en place)
+   c : recouvrement par la section suivante (0 → 1)
    ============================================================ */
 
 const borne = v => Math.min(1, Math.max(0, v))
 
 function useDefilement(ref) {
   useEffect(() => {
+    const grand = matchMedia(EMPILE)
     const blocs = ref.current.querySelector('.blocs')
-    let prevu = 0, dernier = -1
+    // Les styles sont posés directement sur les quelques éléments qui bougent :
+    // une variable CSS sur la section ferait recalculer tout son contenu à chaque image
+    const suivis = new Map()
+    const suivi = m => {
+      if (!suivis.has(m)) {
+        const voile = m.classList.contains('colle') ? m.appendChild(Object.assign(document.createElement('div'), { className: 'ombre' })) : null
+        suivis.set(m, { voile, recule: [...m.querySelectorAll(':scope > .dedans, :scope > .fm > :not(canvas), :scope > .le > *')], tourne: [...m.querySelectorAll('.tourne')] })
+      }
+      return suivis.get(m)
+    }
+    let prevu = 0
     const maj = () => {
       prevu = 0
-      const h = innerHeight
+      const h = innerHeight, empile = grand.matches
       const mondes = [...ref.current.querySelectorAll('.monde')]
       const hauts = mondes.map(m => m.getBoundingClientRect().top)
       mondes.forEach((m, i) => {
+        const s = suivi(m)
         const e = borne(1 - hauts[i] / h)
-        m.style.setProperty('--e', e.toFixed(4))
-        m.style.setProperty('--c', (i + 1 < mondes.length ? borne(1 - hauts[i + 1] / h) : 0).toFixed(4))
+        const c = empile && s.voile && i + 1 < mondes.length ? borne(1 - hauts[i + 1] / h) : 0
+        m.arrivee = e
         if (e > 0.3 || i === 0) m.classList.add('vu')
-        if (m.id === 'minecraft') {
-          const avance = calme() ? 1 : borne((h + (matchMedia(EMPILE).matches ? 0 : blocs.clientHeight) - hauts[i]) / (h * 0.5))
-          if (avance !== dernier) { dernier = avance; dessinerBlocs(blocs, avance) }
+        // Un écran entièrement recouvert n'est plus dessiné ni animé
+        m.classList.toggle('cache', c >= 1)
+        if (e !== s.e) {
+          s.e = e
+          if (!calme()) for (const el of s.tourne) el.style.rotate = `${e * 180}deg`
+          if (m.id === 'minecraft') blocs.style.transform = empile && !calme() ? `translateY(${(1 - borne(e / 0.55)) * 101}%)` : ''
+        }
+        if (c !== s.c) {
+          s.c = c
+          if (s.voile) s.voile.style.opacity = c * 0.55
+          if (!calme()) for (const el of s.recule) { el.style.scale = 1 - c * 0.12; el.style.translate = `0 ${-c * 9}vh` }
         }
       })
     }
     const demande = () => { if (!prevu) prevu = requestAnimationFrame(maj) }
-    const redim = () => { dernier = -1; demande() }
+    let largeur = 0
+    const redim = () => {
+      if (blocs.clientWidth !== largeur) { largeur = blocs.clientWidth; dessinerBlocs(blocs) }
+      demande()
+    }
     ref.current.classList.add('anime')
     const retirerArrets = poserArrets(ref.current)
     maj()
     addEventListener('scroll', demande, { passive: true })
     const taille = new ResizeObserver(redim) // les avis arrivent après coup
     taille.observe(ref.current)
-    return () => { retirerArrets(); cancelAnimationFrame(prevu); removeEventListener('scroll', demande); taille.disconnect() }
+    return () => {
+      retirerArrets(); cancelAnimationFrame(prevu)
+      removeEventListener('scroll', demande); taille.disconnect()
+      for (const { voile } of suivis.values()) voile?.remove()
+    }
   }, [])
 }
 
@@ -164,7 +192,7 @@ function Roblox() {
   return (
     <section className="monde colle" id="roblox">
       <div className="photos" aria-hidden="true">
-        {PHOTOS.map((p, i) => <img key={p} src={`/assets/roblox-${p}.webp`} alt="" loading="lazy" className={i === photo ? 'on' : ''} />)}
+        {PHOTOS.map((p, i) => <img key={p} src={`/assets/roblox-${p}.webp`} alt="" decoding="async" className={i === photo ? 'on' : ''} />)}
       </div>
       <div className="dedans">
         <Titre lignes={['Roblox']} />
@@ -242,7 +270,9 @@ function Avis() {
   useEffect(() => {
     if (!liste.current) return
     const vue = new IntersectionObserver(entrees => entrees.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('ecrit'); vue.unobserve(e.target) }
+      // Quand on remonte de la fin, les messages sont déjà écrits
+      if (document.querySelector('#fin.vu')) { e.target.classList.add('ecrit', 'deja'); vue.unobserve(e.target) }
+      else if (e.isIntersecting) { e.target.classList.add('ecrit'); vue.unobserve(e.target) }
     }), { rootMargin: '0px 0px -12% 0px' })
     for (const li of liste.current.children) vue.observe(li)
     return () => vue.disconnect()

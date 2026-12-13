@@ -8,16 +8,17 @@ function useToile(dessiner) {
   useEffect(() => {
     const toile = ref.current
     const ctx = toile.getContext('2d')
+    const ecran = toile.closest('.monde')
     let w = 0, h = 0, visible = false, image = 0
     const taille = () => {
-      const d = Math.min(devicePixelRatio || 1, 2)
+      const d = Math.min(devicePixelRatio || 1, 1.5)
       w = toile.clientWidth; h = toile.clientHeight
       toile.width = w * d; toile.height = h * d
       ctx.setTransform(d, 0, 0, d, 0, 0)
       dessiner(ctx, w, h, performance.now() / 1000, toile)
     }
     const boucle = t => {
-      dessiner(ctx, w, h, t / 1000, toile)
+      if (!ecran?.classList.contains('cache')) dessiner(ctx, w, h, t / 1000, toile)
       image = visible ? requestAnimationFrame(boucle) : 0
     }
     const vue = new IntersectionObserver(([e]) => {
@@ -53,9 +54,9 @@ const ondes = (x, w, h, t, toile) => {
 }
 export const Ondes = () => <canvas ref={useToile(ondes)} aria-hidden="true" />
 
-// Hymne : faisceau de lignes, son amplitude suit l'arrivée de la section (--e)
+// Hymne : faisceau de lignes, son amplitude suit l'arrivée de la section
 const cordes = (x, w, h, t, toile) => {
-  const e = parseFloat(toile.parentElement.style.getPropertyValue('--e') || 1)
+  const e = toile.parentElement.arrivee ?? 1
   const force = 0.15 + 0.85 * e * e
   x.clearRect(0, 0, w, h)
   for (let k = 0; k < 9; k++) {
@@ -71,11 +72,11 @@ const cordes = (x, w, h, t, toile) => {
 }
 export const Cordes = () => <canvas ref={useToile(cordes)} aria-hidden="true" />
 
-// Minecraft : un terrain de blocs qui monte, bloc par bloc, au rythme du défilement
-export function dessinerBlocs(toile, avance) {
+// Minecraft : un terrain de blocs, dessiné une fois puis déplacé d'un seul tenant
+export function dessinerBlocs(toile) {
   const d = Math.min(devicePixelRatio || 1, 2)
   const w = toile.clientWidth, h = toile.clientHeight
-  if (toile.width !== Math.round(w * d)) { toile.width = Math.round(w * d); toile.height = Math.round(h * d) }
+  toile.width = Math.round(w * d); toile.height = Math.round(h * d)
   const x = toile.getContext('2d')
   x.setTransform(d, 0, 0, d, 0, 0)
   x.clearRect(0, 0, w, h)
@@ -90,7 +91,7 @@ export function dessinerBlocs(toile, avance) {
   }
   for (let i = 0; i < n; i++) {
     const relief = 0.42 + 0.22 * Math.sin(i * 0.42 + 1) + 0.14 * Math.sin(i * 1.13) + 0.22 * hasard(i, 0)
-    const haut = Math.round(relief * rangs * avance)
+    const haut = Math.round(relief * rangs)
     for (let j = 0; j < haut; j++) {
       const t = hasard(i, j + 1)
       bloc(i, j, j === haut - 1 ? '#2BC46E' : t > 0.86 ? '#127542' : t > 0.74 ? '#1A9656' : '#15864B')

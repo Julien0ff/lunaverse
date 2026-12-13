@@ -1,0 +1,2 @@
+Mets ici les musiques de fond du site (mp3, m4a ou ogg).
+Elles sont prises automatiquement, dans l'ordre alphabétique, à chaque mise en ligne.

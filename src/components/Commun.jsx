@@ -65,9 +65,9 @@ export function PiedDePage({ onNavigate }) {
 // Fond de vagues de la charte
 export function Vague() {
   return (
-    <svg className="vague" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
-      <path className="v1" fill="#00006B" d="M-200 190C60 20 470 60 720 190S1300 360 1640 130V500H-200Z" />
-      <path className="v2" fill="#000038" d="M-200 330C140 210 480 240 760 340S1340 440 1640 290V500H-200Z" />
-    </svg>
+    <div className="vague" aria-hidden="true">
+      <svg className="v1" viewBox="0 0 1440 500" preserveAspectRatio="none"><path fill="#00006B" d="M-200 190C60 20 470 60 720 190S1300 360 1640 130V500H-200Z" /></svg>
+      <svg className="v2" viewBox="0 0 1440 500" preserveAspectRatio="none"><path fill="#000038" d="M-200 330C140 210 480 240 760 340S1340 440 1640 290V500H-200Z" /></svg>
+    </div>
   )
 }
