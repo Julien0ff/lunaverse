@@ -27,7 +27,7 @@ function useDefilement(ref) {
         const e = borne(1 - hauts[i] / h)
         m.style.setProperty('--e', e.toFixed(4))
         m.style.setProperty('--c', (i + 1 < mondes.length ? borne(1 - hauts[i + 1] / h) : 0).toFixed(4))
-        if (e > 0.42 || i === 0) m.classList.add('vu')
+        if (e > 0.3 || i === 0) m.classList.add('vu')
         if (m.id === 'minecraft') {
           const avance = calme() ? 1 : borne((h + blocs.clientHeight - hauts[i]) / (h * 0.55))
           if (avance !== dernier) { dernier = avance; dessinerBlocs(blocs, avance) }
@@ -185,9 +185,9 @@ function Minecraft() {
         <div className="actions suite">
           <a className="btn" href={DISCORD_URL}>Suivre les annonces sur Discord</a>
         </div>
-        <div className="themes">
-          {['Fantasy', 'Magie', 'Tech'].map((t, i) => <span key={t} className={t.toLowerCase()} style={{ '--i': i }}><b>{t}</b></span>)}
-        </div>
+      </div>
+      <div className="themes">
+        {['Fantasy', 'Magie', 'Tech'].map((t, i) => <span key={t} className={t.toLowerCase()} style={{ '--i': i }}><b>{t}</b></span>)}
       </div>
     </section>
   )

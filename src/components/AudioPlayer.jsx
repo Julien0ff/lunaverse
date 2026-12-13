@@ -2,35 +2,20 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 
 /* ============================================================
    AudioPlayer — Global background music controller
-   Plays random lofi tracks from /public/music/
+   Plays the LunaVerse anthem from /public/music/
    Only active on landing + team pages
    ============================================================ */
 
-const TRACKS = [
-  '/music/fassounds-lofi-study-calm-peaceful-chill-hop-112191.mp3',
-  '/music/leberch-lofi-hip-hop-519408.mp3',
-  '/music/mondamusic-lofi-lofi-girl-lofi-music-529555.mp3',
-  '/music/mondamusic-lofi-lofi-music-lofi-chill-529558.mp3',
-  '/music/pulsebox-lofi-night-522890.mp3',
-  '/music/solarflex-lofi-lofi-girl-lofi-chill-515513.mp3',
-]
-
-function shuffle(arr) {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-      ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
+// L'hymne, version la plus rythmée d'abord
+const TRACKS = ['/music/hymne-latino.m4a', '/music/hymne-orchestral.m4a']
 
 export default function useAudioPlayer(activePage) {
   const audioRef = useRef(null)
-  const playlistRef = useRef(shuffle(TRACKS))
+  const playlistRef = useRef(TRACKS)
   const indexRef = useRef(0)
   const [volume, setVolume] = useState(() => {
     const saved = localStorage.getItem('lunaverse_volume')
-    return saved !== null ? parseFloat(saved) : 0.5
+    return saved !== null ? parseFloat(saved) : 0.35
   })
   const [muted, setMuted] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -48,10 +33,6 @@ export default function useAudioPlayer(activePage) {
 
     const handleEnded = () => {
       indexRef.current = (indexRef.current + 1) % playlistRef.current.length
-      // Re-shuffle when we loop back
-      if (indexRef.current === 0) {
-        playlistRef.current = shuffle(TRACKS)
-      }
       audio.src = playlistRef.current[indexRef.current]
       audio.play().catch(() => { })
     }

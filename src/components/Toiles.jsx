@@ -71,7 +71,7 @@ const cordes = (x, w, h, t, toile) => {
 }
 export const Cordes = () => <canvas ref={useToile(cordes)} aria-hidden="true" />
 
-// Minecraft : les blocs apparaissent un par un au rythme du défilement
+// Minecraft : un terrain de blocs qui monte, bloc par bloc, au rythme du défilement
 export function dessinerBlocs(toile, avance) {
   const d = Math.min(devicePixelRatio || 1, 2)
   const w = toile.clientWidth, h = toile.clientHeight
@@ -79,18 +79,21 @@ export function dessinerBlocs(toile, avance) {
   const x = toile.getContext('2d')
   x.setTransform(d, 0, 0, d, 0, 0)
   x.clearRect(0, 0, w, h)
-  const n = Math.round(w / Math.max(26, w / 42)), s = w / n, rangs = Math.ceil(h / s)
-  let g = 7
-  const hasard = () => (g = (g * 16807) % 2147483647) / 2147483647
-  x.fillStyle = '#15864B'
-  for (let j = 0; j < rangs; j++) {
-    for (let i = 0; i < n; i++) {
-      const seuil = Math.pow(1 - (j + 0.4) / rangs, 1.15) * 1.25 * avance
-      const v = Math.min(1, Math.max(0, (seuil - hasard()) * 9))
-      if (v > 0) {
-        const c = (s + 0.8) * v
-        x.fillRect(i * s + (s - c) / 2, h - (j + 1) * s + (s - c) / 2, c, c)
-      }
+  const n = Math.round(w / Math.max(28, w / 36)), s = w / n, rangs = Math.floor(h / s)
+  const hasard = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7 + 4.2) * 43758.5453; return v - Math.floor(v) }
+  const bloc = (i, j, couleur) => {
+    // bords arrondis au pixel : aucun joint visible entre deux blocs
+    const gauche = Math.round(i * s), droite = Math.round((i + 1) * s)
+    const haut = Math.round(h - (j + 1) * s), bas = Math.round(h - j * s) + (j ? 0 : 2)
+    x.fillStyle = couleur
+    x.fillRect(gauche, haut, droite - gauche, bas - haut)
+  }
+  for (let i = 0; i < n; i++) {
+    const relief = 0.42 + 0.22 * Math.sin(i * 0.42 + 1) + 0.14 * Math.sin(i * 1.13) + 0.22 * hasard(i, 0)
+    const haut = Math.round(relief * rangs * avance)
+    for (let j = 0; j < haut; j++) {
+      const t = hasard(i, j + 1)
+      bloc(i, j, j === haut - 1 ? '#2BC46E' : t > 0.86 ? '#127542' : t > 0.74 ? '#1A9656' : '#15864B')
     }
   }
 }

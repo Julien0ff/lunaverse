@@ -107,8 +107,9 @@
 #minecraft { background: #15864B; overflow: visible; padding-bottom: 0; }
 #minecraft .btn { --c-btn: #0B4A29; }
 .blocs { position: absolute; left: 0; bottom: 100%; width: 100%; height: min(26vh, 220px); margin-bottom: -1px; pointer-events: none; }
-#minecraft .titre { font-size: clamp(48px, 12.4vw, 220px); margin-top: auto; }
-.themes { display: flex; flex-wrap: wrap; margin: auto calc(var(--pad) * -1) 0; font: 700 clamp(24px, 4.3vw, 70px)/1 var(--font-display); letter-spacing: -.02em; }
+#minecraft .dedans { justify-content: flex-start; }
+#minecraft .titre { font-size: clamp(48px, 12.4vw, 220px); margin-top: 5vh; }
+.themes { display: flex; flex-wrap: wrap; margin: 40px calc(var(--pad) * -1) 0; font: 700 clamp(24px, 4.3vw, 70px)/1 var(--font-display); letter-spacing: -.02em; }
 .themes span { flex: 1 1 auto; text-align: center; padding: .55em .5em; overflow: clip; transition: flex-grow .5s var(--sortie); }
 .themes span:hover { flex-grow: 2.2; }
 .themes b { display: inline-block; }
@@ -150,8 +151,7 @@
 
 /* Les écrans s'empilent ; celui qui est recouvert recule */
 @media (min-width: 900px) and (min-height: 680px) {
-  .colle { position: sticky; top: 0; }
-  #minecraft { margin-top: min(26vh, 220px); }
+  .colle { position: sticky; top: 0; margin-bottom: 30vh; } /* la marge laisse le temps de lire avant le suivant */
   .colle > .dedans, #medias > div > * { scale: calc(1 - var(--c, 0) * .12); translate: 0 calc(var(--c, 0) * -9vh); }
   .colle::after { content: ''; position: absolute; z-index: 5; inset: 0; background: var(--fond); opacity: calc(var(--c, 0) * .55); pointer-events: none; }
   .photos { scale: calc(1 + var(--c, 0) * .12); }
