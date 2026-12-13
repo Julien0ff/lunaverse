@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState, useCallback } from 'react'
 
 /* ============================================================
    AudioPlayer — Global background music controller
-   Plays the LunaVerse anthem from /public/music/
+   Plays upbeat CC0 tracks from /public/music/
    Only active on landing + team pages
    ============================================================ */
 
-// L'hymne, version la plus rythmée d'abord
-const TRACKS = ['/music/hymne-latino.m4a', '/music/hymne-orchestral.m4a']
+// Morceaux du domaine public (CC0), pris sur opengameart.org :
+// « Funky House » d'Of Far Different Nature, « Funky Disco Beats to Boogie/Woogie to » de Fupi,
+// « Rhythm Garden » de congusbongus
+const TRACKS = ['/music/funky-house.mp3', '/music/funky-disco.mp3', '/music/rhythm-garden.mp3']
 
 export default function useAudioPlayer(activePage) {
   const audioRef = useRef(null)

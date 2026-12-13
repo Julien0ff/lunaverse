@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { DISCORD_URL, DiscordIcon, Etoile, Lien, PiedDePage, Titre, Vague } from '../components/Commun.jsx'
 import { Cordes, Ondes, dessinerBlocs } from '../components/Toiles.jsx'
+import { EMPILE, poserArrets } from '../lib/arrets.js'
 import { calme } from '../lib/transition.js'
 
 /* ============================================================
@@ -29,7 +30,7 @@ function useDefilement(ref) {
         m.style.setProperty('--c', (i + 1 < mondes.length ? borne(1 - hauts[i + 1] / h) : 0).toFixed(4))
         if (e > 0.3 || i === 0) m.classList.add('vu')
         if (m.id === 'minecraft') {
-          const avance = calme() ? 1 : borne((h + blocs.clientHeight - hauts[i]) / (h * 0.55))
+          const avance = calme() ? 1 : borne((h + (matchMedia(EMPILE).matches ? 0 : blocs.clientHeight) - hauts[i]) / (h * 0.5))
           if (avance !== dernier) { dernier = avance; dessinerBlocs(blocs, avance) }
         }
       })
@@ -37,11 +38,12 @@ function useDefilement(ref) {
     const demande = () => { if (!prevu) prevu = requestAnimationFrame(maj) }
     const redim = () => { dernier = -1; demande() }
     ref.current.classList.add('anime')
+    const retirerArrets = poserArrets(ref.current)
     maj()
     addEventListener('scroll', demande, { passive: true })
     const taille = new ResizeObserver(redim) // les avis arrivent après coup
     taille.observe(ref.current)
-    return () => { cancelAnimationFrame(prevu); removeEventListener('scroll', demande); taille.disconnect() }
+    return () => { retirerArrets(); cancelAnimationFrame(prevu); removeEventListener('scroll', demande); taille.disconnect() }
   }, [])
 }
 

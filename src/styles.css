@@ -151,7 +151,7 @@
 
 /* Les écrans s'empilent ; celui qui est recouvert recule */
 @media (min-width: 900px) and (min-height: 680px) {
-  .colle { position: sticky; top: 0; margin-bottom: 30vh; } /* la marge laisse le temps de lire avant le suivant */
+  .colle { position: sticky; top: 0; }
   .colle > .dedans, #medias > div > * { scale: calc(1 - var(--c, 0) * .12); translate: 0 calc(var(--c, 0) * -9vh); }
   .colle::after { content: ''; position: absolute; z-index: 5; inset: 0; background: var(--fond); opacity: calc(var(--c, 0) * .55); pointer-events: none; }
   .photos { scale: calc(1 + var(--c, 0) * .12); }
