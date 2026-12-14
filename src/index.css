@@ -215,39 +215,6 @@ a {
   .mobile-only { display: none !important; }
 }
 
-/* --- Boutons --- */
-.btn-primary,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6em;
-  min-height: 44px;
-  padding: 0.8rem 1.6rem;
-  font: 700 0.95rem/1.2 var(--font-body);
-  border: 2px solid transparent;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: transform 200ms var(--ease-out-expo), background-color 200ms, color 200ms;
-}
-.btn-primary { background: #fff; color: var(--color-deep); }
-.btn-secondary { background: transparent; color: #fff; border-color: rgba(201, 210, 255, 0.45); }
-.btn-secondary:hover { background: #fff; color: var(--color-deep); }
-.btn-primary:hover,
-.btn-secondary:hover { transform: scale(1.04); }
-.btn-primary:active,
-.btn-secondary:active { transform: scale(0.97); }
-
-/* --- Micro Label --- */
-.micro-label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
 /* --- Volume Slider Custom Styling --- */
 .volume-slider {
   -webkit-appearance: none;

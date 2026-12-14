@@ -178,7 +178,7 @@ export default function App() {
       {currentPage === 'our-story' && <OurStory onNavigate={navigate} />}
       {currentPage === 'admin-team' && user?.role === 'admin' && (
         <Suspense fallback={<div className="chargement" role="status" aria-label="Chargement"><Etoile /></div>}>
-          <AdminTeam onBack={() => navigate('portal')} />
+          <AdminTeam onNavigate={navigate} />
         </Suspense>
       )}
 
