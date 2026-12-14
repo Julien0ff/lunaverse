@@ -10,17 +10,10 @@
    5. Copy the Client ID and paste it below
    ============================================================ */
 
-export const DISCORD_CLIENT_ID = '1523284375406510200' // L'ID de ton application Discord
+import { DISCORD_CLIENT_ID } from './identifiants.js'
+export * from './identifiants.js'
+
 const REDIRECT_URI = window.location.origin // L'URL de redirection dynamique
-
-// Guild ID and Role IDs
-export const LUNAVERSE_GUILD_ID = '1216443076168515724'
-export const ROLE_ADMIN_ID = '1264659843667591259'
-export const ROLE_MEMBER_ID = '1216788973905776781'
-
-// ⚠️ SÉCURITÉ DE SECOURS: Si le bot Discord n'arrive pas à lire tes rôles, 
-// mets ton ID d'utilisateur Discord personnel ici pour forcer le grade Admin.
-export const ADMIN_USER_IDS = ['1064801165201641592']
 
 // Scopes: 'identify' gives us username, avatar, discriminator
 const SCOPES = 'identify guilds guilds.members.read'

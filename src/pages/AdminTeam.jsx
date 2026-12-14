@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore'
+import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
+import { loadSession } from '../lib/discord.js'
 import { Etoile, PiedDePage, Titre } from '../components/Commun.jsx'
 
-/* Administration : fiches de l'équipe et avis des membres, enregistrés dans Firebase */
+/* Administration : fiches de l'équipe et avis des membres.
+   Les écritures passent par /api/admin, qui vérifie le rôle admin sur Discord. */
 
 const SANS_DESCRIPTION = 'Aucune description pour le moment.'
 const NOMS = { 'H. Administration': 'Haute administration' }
@@ -17,9 +19,16 @@ const lireApi = async url => {
   if (!res.ok) throw new Error(`${url} : ${res.status}`)
   return res.json()
 }
-const raison = e => (e.code === 'permission-denied'
-  ? 'La base de données a refusé : ses règles d’accès bloquent cette action.'
-  : `Ça n’a pas marché (${e.message}). Réessaie.`)
+const ecrire = async (action, donnees) => {
+  const res = await fetch('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${loadSession()?.accessToken || ''}` },
+    body: JSON.stringify({ action, ...donnees }),
+  }).catch(() => { throw new Error('Pas de connexion. Réessaie.') })
+  const reponse = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(reponse.error || 'Ça n’a pas marché. Réessaie.')
+  return reponse
+}
 
 function Champ({ label, aide, long, ...props }) {
   const Balise = long ? 'textarea' : 'input'
@@ -48,12 +57,11 @@ function Fiche({ membre, donnees, onFermer, onEnregistre }) {
     e.preventDefault()
     setEnvoi(true); setErreur('')
     try {
-      // merge : seule cette fiche est modifiée, les autres ne bougent pas
-      await setDoc(doc(db, 'team', 'data'), { [membre.id]: form }, { merge: true })
-      onEnregistre(membre, form)
+      const { fiche } = await ecrire('modifier-fiche', { id: membre.id, ...form })
+      onEnregistre(membre, fiche)
     } catch (err) {
       console.error(err)
-      setErreur(raison(err)); setEnvoi(false)
+      setErreur(err.message); setEnvoi(false)
     }
   }
 
@@ -130,21 +138,13 @@ function Avis({ avis, onAjoute, onSupprime }) {
   const publier = async e => {
     e.preventDefault()
     setOccupe('envoi'); setErreur('')
-    const fiche = {
-      discordId: nouveau.discordId.trim(),
-      authorName: nouveau.authorName.trim(),
-      authorRole: nouveau.authorRole.trim() || 'Membre',
-      authorAvatar: nouveau.authorAvatar.trim() || AVATAR,
-      content: nouveau.content.trim(),
-      createdAt: Date.now(),
-    }
     try {
-      const ref = await addDoc(collection(db, 'avis'), fiche)
-      onAjoute({ id: ref.id, ...fiche })
+      const { avis: publie } = await ecrire('publier-avis', nouveau)
+      onAjoute(publie)
       setNouveau(AVIS_VIDE); setOuvert(false)
     } catch (err) {
       console.error(err)
-      setErreur(raison(err))
+      setErreur(err.message)
     }
     setOccupe('')
   }
@@ -152,11 +152,11 @@ function Avis({ avis, onAjoute, onSupprime }) {
   const supprimer = async a => {
     setOccupe(a.id); setErreur('')
     try {
-      await deleteDoc(doc(db, 'avis', a.id))
+      await ecrire('supprimer-avis', { id: a.id })
       onSupprime(a)
     } catch (err) {
       console.error(err)
-      setErreur(raison(err))
+      setErreur(err.message)
     }
     setAConfirmer(null); setOccupe('')
   }
