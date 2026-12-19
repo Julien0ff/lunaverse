@@ -126,6 +126,7 @@
 .fm::before { content: ''; position: absolute; z-index: 1; inset: 62% 0 0; background: linear-gradient(transparent, #1C2BD6 55%); }
 .fm > h2, .fm > p { z-index: 2; }
 .le { background: #FDFD9A; color: #3C35A8; }
+.le > .btn { position: relative; align-self: flex-start; margin-top: 1.4em; --b: #3C35A8; --c-btn: #fff; }
 
 #hymne { background: #2B2170; }
 #hymne .btn { --c-btn: #2B2170; }

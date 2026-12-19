@@ -3,6 +3,7 @@ import { DISCORD_URL, DiscordIcon, Etoile, Lien, PiedDePage, Titre, Vague } from
 import { Cordes, Ondes, dessinerBlocs } from '../components/Toiles.jsx'
 import { EMPILE, poserArrets } from '../lib/arrets.js'
 import { calme } from '../lib/transition.js'
+import { LEMEDIA_URL, lemedia } from '../lemedia.js'
 
 /* ============================================================
    Accueil : un écran par projet, chacun dans son propre style.
@@ -224,6 +225,7 @@ function Minecraft() {
 }
 
 function Medias() {
+  const le = lemedia()
   return (
     <section className="monde colle" id="medias">
       <div className="fm">
@@ -234,8 +236,9 @@ function Medias() {
       </div>
       <div className="le">
         <img src="/assets/lemedia.svg" alt="LEmedia" width="1074" height="216" />
-        <h2>Bientôt de retour</h2>
+        <h2>{le.titre}</h2>
         <p>La webtélé de LunaVerse, avec ses films, ses séries et ses animes.</p>
+        {le.ouvert && <a className="btn" href={LEMEDIA_URL}>Aller sur LEmedia</a>}
       </div>
     </section>
   )
