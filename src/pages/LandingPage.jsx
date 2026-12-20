@@ -169,7 +169,7 @@ function Ecole() {
               <a className="btn" href={DISCORD_URL}>S’inscrire</a>
               <a className="lien" href="https://ent.lunaverse.fr">ENT</a>
               <a className="lien" href="https://pronote.lunaverse.fr">Pronote</a>
-              <a className="lien" href="https://recrutement.lunaverse.fr">Recrutement</a>
+              <a className="lien" href="https://ent.lunaverse.fr/recrutement">Recrutement</a>
             </div>
           </div>
           <ul className="salons" aria-label="Quelques salons du serveur" style={{ '--actif': actif }}>

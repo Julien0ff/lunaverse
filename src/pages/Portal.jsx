@@ -12,7 +12,7 @@ const BLOCS = [
       { label: 'ENT', detail: 'Ton espace de travail', url: 'https://ent.lunaverse.fr' },
       { label: 'Pronote', detail: 'Notes, emploi du temps, bulletins', url: 'https://pronote.lunaverse.fr' },
       { label: 'Inscription', detail: 'Devenir élève, sur Discord', url: DISCORD_URL },
-      { label: 'Recrutement', detail: 'Rejoindre l’équipe pédagogique', url: 'https://recrutement.lunaverse.fr' },
+      { label: 'Recrutement', detail: 'Rejoindre l’équipe pédagogique', url: 'https://ent.lunaverse.fr/recrutement' },
     ],
   },
   { id: 'roblox', titre: 'Roblox', taille: 'court', classe: 'photo', liens: [{ label: 'Jouer', detail: 'La ville LunaVerse', url: 'https://www.roblox.com/fr/games/79755605122846/LunaVerse' }] },
