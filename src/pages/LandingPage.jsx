@@ -4,6 +4,7 @@ import { Cordes, Ondes, dessinerBlocs } from '../components/Toiles.jsx'
 import { EMPILE, poserArrets } from '../lib/arrets.js'
 import { calme } from '../lib/transition.js'
 import { LEMEDIA_URL, lemedia } from '../lemedia.js'
+import { LUNAFM_URL, lunafm } from '../lunafm.js'
 
 /* ============================================================
    Accueil : un écran par projet, chacun dans son propre style.
@@ -225,14 +226,15 @@ function Minecraft() {
 }
 
 function Medias() {
-  const le = lemedia()
+  const le = lemedia(), fm = lunafm()
   return (
     <section className="monde colle" id="medias">
       <div className="fm">
         <Ondes />
         <img src="/assets/lunafm-large.png" alt="Luna'FM" width="1600" height="308" />
-        <h2>Bientôt de retour</h2>
+        <h2>{fm.titre}</h2>
         <p>La webradio de LunaVerse, animée par les membres.</p>
+        {fm.visible && <a className="btn" href={LUNAFM_URL}>{fm.bouton}</a>}
       </div>
       <div className="le">
         <img src="/assets/lemedia.svg" alt="LEmedia" width="1074" height="216" />

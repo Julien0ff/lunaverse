@@ -1,6 +1,7 @@
 import React from 'react'
 import { DISCORD_URL, Etoile, PiedDePage, Titre } from '../components/Commun.jsx'
 import { LEMEDIA_URL, lemedia } from '../lemedia.js'
+import { LUNAFM_URL, lunafm } from '../lunafm.js'
 
 /* Portail : un bloc par projet, aux couleurs de chacun */
 
@@ -16,7 +17,7 @@ const BLOCS = [
   },
   { id: 'roblox', titre: 'Roblox', taille: 'court', classe: 'photo', liens: [{ label: 'Jouer', detail: 'La ville LunaVerse', url: 'https://www.roblox.com/fr/games/79755605122846/LunaVerse' }] },
   { id: 'hymne', titre: 'L’hymne', taille: 'court', fond: '#2B2170', encre: '#fff', liens: [{ label: 'Écouter', detail: 'Les 6 versions et les paroles', url: 'https://hymne.lunaverse.fr' }] },
-  { id: 'fm', titre: 'Luna’FM', logo: '/assets/lunafm-large.png', taille: 'court', fond: '#1C2BD6', encre: '#fff', texte: 'La webradio revient bientôt.' },
+  { id: 'fm', titre: 'Luna’FM', logo: '/assets/lunafm-large.png', taille: 'court', fond: '#1C2BD6', encre: '#fff', ...(lunafm().visible ? { liens: [{ label: 'Écouter', detail: lunafm().detail, url: LUNAFM_URL }] } : { texte: 'La webradio revient bientôt.' }) },
   { id: 'le', titre: 'LEmedia', logo: '/assets/lemedia.svg', taille: 'court', fond: '#FDFD9A', encre: '#3C35A8', ...(lemedia().ouvert ? { liens: [{ label: 'Regarder', detail: 'La webtélé, avec ton Discord', url: LEMEDIA_URL }] } : { texte: 'La webtélé revient bientôt.' }) },
   {
     id: 'communaute', titre: 'Communauté', taille: 'demi', fond: '#5C7CFF', encre: '#000038',
