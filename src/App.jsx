@@ -23,6 +23,7 @@ import {
 
 // Firebase ne se charge que pour l'administration
 const AdminTeam = lazy(() => import('./pages/AdminTeam.jsx'))
+const Charte = lazy(() => import('./pages/Charte.jsx'))
 
 /* ============================================================
    App — Root component
@@ -35,6 +36,7 @@ const PAGE_PATHS = {
   team: '/equipe',
   'our-story': '/histoire',
   'admin-team': '/admin',
+  charte: '/charte',
 }
 
 const pageFromPath = () => {
@@ -176,6 +178,11 @@ export default function App() {
       {currentPage === 'portal' && user && <Portal user={user} onNavigate={navigate} />}
       {currentPage === 'team' && <TeamPage onNavigate={navigate} />}
       {currentPage === 'our-story' && <OurStory onNavigate={navigate} />}
+      {currentPage === 'charte' && (
+        <Suspense fallback={<div className="chargement" role="status" aria-label="Chargement"><Etoile /></div>}>
+          <Charte onNavigate={navigate} />
+        </Suspense>
+      )}
       {currentPage === 'admin-team' && user?.role === 'admin' && (
         <Suspense fallback={<div className="chargement" role="status" aria-label="Chargement"><Etoile /></div>}>
           <AdminTeam onNavigate={navigate} />

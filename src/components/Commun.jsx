@@ -58,6 +58,7 @@ export function PiedDePage({ onNavigate }) {
       <a href="https://rules.lunaverse.fr/cgu">CGU</a>
       <a href="https://hymne.lunaverse.fr">Hymne</a>
       <a href="https://ent.lunaverse.fr/recrutement">Recrutement</a>
+      <Lien to="/charte" page="charte" onNavigate={onNavigate}>Charte graphique</Lien>
     </footer>
   )
 }
