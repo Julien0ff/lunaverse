@@ -133,6 +133,16 @@
 #hymne .btn { --c-btn: #2B2170; }
 #hymne .dedans { position: relative; justify-content: space-between; }
 
+#equipe { background: var(--ciel); }
+#equipe .btn { --c-btn: var(--ciel); }
+#equipe .txt { margin-bottom: 1.2em; }
+.postes { list-style: none; padding: 0; margin: 0 0 2em; border-top: 2px solid #ffffff59; }
+.postes li { border-bottom: 2px solid #ffffff59; }
+.postes a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding: .5em 0; color: inherit; text-decoration: none; transition: padding .5s var(--sortie), color .3s; }
+.postes b { font: 700 clamp(26px, 4vw, 60px)/1.05 var(--font-display); letter-spacing: -.02em; }
+.postes span { font-weight: 700; font-size: 1.05em; opacity: .85; }
+.postes a:hover, .postes a:focus-visible { padding-left: .6em; color: var(--nuit); }
+
 #avis { background: #fff; color: var(--nuit); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px 80px; align-items: start; }
 #avis .titre { font-size: clamp(38px, 5vw, 84px); line-height: 1; position: sticky; top: 120px; }
 .fil { list-style: none; padding: 0; display: grid; gap: 34px; }

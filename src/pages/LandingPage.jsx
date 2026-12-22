@@ -95,6 +95,7 @@ export default function LandingPage({ user, onJoinClick, onNavigate }) {
       <Minecraft />
       <Medias />
       <Hymne />
+      <Equipe />
       <Avis />
       <section className="monde" id="fin">
         <Etoile style={{ width: '17vw', right: '5vw', bottom: '20vh' }} className="tourne" />
@@ -241,6 +242,36 @@ function Medias() {
         <h2>{le.titre}</h2>
         <p>La webtélé de LunaVerse, avec ses films, ses séries et ses animes.</p>
         {le.ouvert && <a className="btn" href={LEMEDIA_URL}>Aller sur LEmedia</a>}
+      </div>
+    </section>
+  )
+}
+
+const JOBS_URL = 'https://jobs.lunaverse.fr'
+const EQUIPES = { lunafm: 'Luna’FM', lemedia: 'LEmedia', staff: 'Staff et projets', school: 'School RP' }
+
+// Les postes ouverts viennent de jobs.lunaverse.fr. Sans réponse, on montre les équipes.
+function Equipe() {
+  const [postes, setPostes] = useState(null)
+  useEffect(() => {
+    donnees(`${JOBS_URL}/api/postes`).then(l => setPostes(Array.isArray(l) ? l.slice(0, 5) : [])).catch(() => setPostes([]))
+  }, [])
+  const lignes = postes?.length
+    ? postes.map(p => ({ cle: p.id, titre: p.titre, equipe: EQUIPES[p.equipe] || '', url: p.lien || `${JOBS_URL}/poste/${p.id}` }))
+    : Object.entries(EQUIPES).map(([k, n]) => ({ cle: k, titre: n, equipe: '', url: JOBS_URL }))
+  return (
+    <section className="monde colle" id="equipe">
+      <div className="dedans">
+        <Titre lignes={['Rejoins', 'l’équipe']} />
+        <div className="suite">
+          <p className="txt">La radio, la web télé, le serveur et les projets tournent grâce à des bénévoles. Il faut avoir 14 ans, être sur le Discord, et avoir envie.</p>
+        </div>
+        <ul className="postes suite" aria-label={postes?.length ? 'Postes ouverts' : 'Équipes'}>
+          {lignes.map(l => (
+            <li key={l.cle}><a href={l.url}><b>{l.titre}</b>{l.equipe && <span>{l.equipe}</span>}</a></li>
+          ))}
+        </ul>
+        <div className="actions suite"><a className="btn" href={JOBS_URL}>Voir tous les postes</a></div>
       </div>
     </section>
   )
