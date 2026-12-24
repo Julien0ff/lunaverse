@@ -1,5 +1,4 @@
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { getFirestore } from 'firebase-admin/firestore'
+import { base as firestore, CleAbsente } from './_firestore.js'
 import { ADMIN_USER_IDS, DISCORD_CLIENT_ID, LUNAVERSE_GUILD_ID, ROLE_ADMIN_ID } from '../src/lib/identifiants.js'
 
 /* Écritures du tableau de bord. Le site n'écrit plus lui-même dans Firebase :
@@ -12,15 +11,10 @@ class Refus extends Error {
 }
 
 function base() {
-  if (!process.env.FIREBASE_SERVICE_ACCOUNT) throw new Refus(503, 'La clé Firebase n’est pas encore installée dans Vercel.')
-  if (!getApps().length) {
-    let cle
-    try { cle = cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) } catch {
-      throw new Refus(503, 'La clé Firebase installée dans Vercel est illisible. Recolle tout le contenu du fichier.')
-    }
-    initializeApp({ credential: cle })
+  try { return firestore() } catch (e) {
+    if (e instanceof CleAbsente) throw new Refus(503, 'La clé Firebase n’est pas encore installée sur Cloudflare.')
+    throw e
   }
-  return getFirestore()
 }
 
 async function verifierAdmin(req) {
@@ -99,6 +93,7 @@ export default async function handler(req, res) {
     if (!Object.hasOwn(ACTIONS, corps.action)) throw new Refus(400, 'Action inconnue.')
     res.status(200).json(await ACTIONS[corps.action](corps))
   } catch (e) {
+    if (e instanceof CleAbsente) return res.status(503).json({ error: 'La clé Firebase installée sur Cloudflare est illisible. Recolle tout le contenu du fichier.' })
     if (e instanceof Refus) return res.status(e.statut).json({ error: e.message })
     console.error('[admin]', e)
     res.status(500).json({ error: 'L’enregistrement a échoué. Réessaie dans un instant.' })

@@ -1,5 +1,4 @@
-import { db } from '../src/lib/firebase.js'
-import { collection, getDocs } from 'firebase/firestore'
+import { lireCollection } from './_firestore.js'
 
 export default async function handler(req, res) {
   const token = process.env.DISCORD_BOT_TOKEN
@@ -7,9 +6,7 @@ export default async function handler(req, res) {
 
   try {
     // 1. Get avis from Firestore
-    const snap = await getDocs(collection(db, 'avis'))
-    const avisList = []
-    snap.forEach(doc => avisList.push({ id: doc.id, ...doc.data() }))
+    const avisList = await lireCollection('avis')
 
     // 2. Fetch users to dynamically update avatars
     if (token) {

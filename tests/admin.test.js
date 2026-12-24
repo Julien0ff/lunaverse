@@ -5,11 +5,14 @@ import { ADMIN_USER_IDS, DISCORD_CLIENT_ID, ROLE_ADMIN_ID } from '../src/lib/ide
 
 let ecrits, discord
 const noter = (...a) => ecrits.push(a)
-mock.module('firebase-admin/app', { namedExports: { cert: x => x, getApps: () => [1], initializeApp() {} } })
-mock.module('firebase-admin/firestore', { namedExports: { getFirestore: () => ({
-  doc: chemin => ({ set: async (...a) => noter('set', chemin, ...a) }),
-  collection: nom => ({ add: async v => { noter('add', nom, v); return { id: 'nouveau' } }, doc: id => ({ delete: async () => noter('delete', nom, id) }) }),
-}) } })
+class CleAbsente extends Error {}
+mock.module('../api/_firestore.js', { namedExports: { CleAbsente, base: () => {
+  if (!process.env.FIREBASE_SERVICE_ACCOUNT) throw new CleAbsente('absente')
+  return {
+    doc: chemin => ({ set: async (...a) => noter('set', chemin, ...a) }),
+    collection: nom => ({ add: async v => { noter('add', nom, v); return { id: 'nouveau' } }, doc: id => ({ delete: async () => noter('delete', nom, id) }) }),
+  }
+} } })
 const { default: handler } = await import('../api/admin.js')
 
 globalThis.fetch = async url => {

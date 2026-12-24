@@ -1,0 +1,18 @@
+{
+  "name": "lunaverse",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "vars": { "DISCORD_GUILD_ID": "1216443076168515724" },
+  "routes": [
+    { "pattern": "lunaverse.fr", "custom_domain": true },
+    { "pattern": "www.lunaverse.fr", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

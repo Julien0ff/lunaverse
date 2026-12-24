@@ -1,14 +1,12 @@
-import fs from 'fs'
-import path from 'path'
-import { db } from '../src/lib/firebase.js'
-import { doc, getDoc } from 'firebase/firestore'
+import configLocale from '../src/data/team_descriptions.json' with { type: 'json' }
+import { lireDoc } from './_firestore.js'
 
 export default async function handler(req, res) {
   const token = process.env.DISCORD_BOT_TOKEN
   const guildId = process.env.DISCORD_GUILD_ID
 
   if (!token || !guildId) {
-    return res.status(500).json({ error: 'Missing Discord credentials in Vercel environment variables (DISCORD_BOT_TOKEN, DISCORD_GUILD_ID).' })
+    return res.status(500).json({ error: 'Missing Discord credentials on Cloudflare (DISCORD_BOT_TOKEN, DISCORD_GUILD_ID).' })
   }
 
   try {
@@ -31,22 +29,12 @@ export default async function handler(req, res) {
     rolesData.forEach(r => { roleMap[r.id] = r })
 
     // 3. Read config from local JSON
-    let localConfig = {}
-    try {
-      const dataPath = path.join(process.cwd(), 'src', 'data', 'team_descriptions.json')
-      localConfig = JSON.parse(fs.readFileSync(dataPath, 'utf8'))
-    } catch(e) {
-      console.error('Error reading local config', e)
-    }
+    const localConfig = configLocale || {}
 
     // Read manual descriptions from Firebase
     let descriptions = {}
     try {
-      const docRef = doc(db, 'team', 'data')
-      const docSnap = await getDoc(docRef)
-      if (docSnap.exists()) {
-        descriptions = docSnap.data()
-      }
+      descriptions = (await lireDoc('team/data')) || {}
     } catch(e) {
       console.error('No descriptions found in Firebase or error reading it', e)
     }
